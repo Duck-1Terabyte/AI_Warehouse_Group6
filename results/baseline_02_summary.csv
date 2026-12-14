@@ -1,0 +1,5 @@
+﻿map,episodes,successes,failures,success_rate,mean_reward,mean_steps,mean_steps_successful,min_reward,max_reward,min_steps,max_steps
+Overall,30,30,0,1.0,11.163333333333332,18.366666666666667,18.366666666666667,9.0,12.5,13,23
+warehouse_a,10,10,0,1.0,11.5,17.0,17.0,9.9,12.5,13,22
+warehouse_b,10,10,0,1.0,10.96,20.4,20.4,9.0,12.0,16,23
+warehouse_c,10,10,0,1.0,11.03,17.7,17.7,9.35,11.95,15,21
