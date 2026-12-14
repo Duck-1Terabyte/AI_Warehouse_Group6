@@ -477,7 +477,6 @@ def main():
         print("Khong co episode that bai.")
 
     # Đối chiếu với summary trong JSON
-    
     # Xuất bảng CSV
     csv_path = (
         PROJECT_ROOT
