@@ -35,7 +35,19 @@ class EnvironmentTests(unittest.TestCase):
     def test_student_agent_protocol(self):
         cls = load_agent(Path(__file__).resolve().parents[1] / 'agent.py')
         output = run_episode(cls, map_name='warehouse_a', seed=0, slip_probability=0)
-        self.assertEqual(output['steps'], 100)  # placeholder action UP
+        self.assertGreaterEqual(output['steps'], 1)
+        self.assertLessEqual(output['steps'], 100)
+        self.assertTrue(output['success'])
+        self.assertEqual(len(output['trajectory']), output['steps'] + 1)
+        for step_info in output['trajectory'][1:]:
+            self.assertIn(step_info['action'], ACTIONS)
+
+    def test_placeholder_up_agent_protocol(self):
+        class PlaceholderUpAgent:
+            def reset(self, obs): pass
+            def act(self, obs): return 'UP'
+        output = run_episode(PlaceholderUpAgent, map_name='warehouse_a', seed=0, slip_probability=0)
+        self.assertEqual(output['steps'], 100)
         self.assertFalse(output['success'])
         self.assertEqual(len(output['trajectory']), 101)
 
