@@ -1,4 +1,5 @@
-
+import csv
+import matplotlib.pyplot as plt
 import json
 import sys
 from pathlib import Path
@@ -201,6 +202,165 @@ def check_report_summary(report, stats):
         )
 
 
+def export_summary_csv(report, output_path):
+    """
+    Xuất thống kê tổng thể và từng bản đồ ra CSV.
+    """
+
+    episodes = report["results"]
+
+    # Tạo danh sách các nhóm cần thống kê
+    groups = [("Overall", episodes)]
+
+    for map_name in report["maps"]:
+        map_episodes = [
+            episode
+            for episode in episodes
+            if episode["map"] == map_name
+        ]
+
+        groups.append((map_name, map_episodes))
+
+    # Các cột của file CSV
+    fieldnames = [
+        "map",
+        "episodes",
+        "successes",
+        "failures",
+        "success_rate",
+        "mean_reward",
+        "mean_steps",
+        "mean_steps_successful",
+        "min_reward",
+        "max_reward",
+        "min_steps",
+        "max_steps",
+    ]
+
+    with open(
+        output_path,
+        "w",
+        newline="",
+        encoding="utf-8-sig"
+    ) as file:
+
+        writer = csv.DictWriter(
+            file,
+            fieldnames=fieldnames
+        )
+
+        writer.writeheader()
+
+        for group_name, group_episodes in groups:
+
+            stats = analyze_episodes(group_episodes)
+
+            row = {
+                "map": group_name,
+                **stats
+            }
+
+            writer.writerow(row)
+
+    print(f"CSV saved: {output_path}")
+
+
+
+def plot_per_map_metrics(report, output_dir):
+    """
+    Vẽ biểu đồ Mean Reward và Mean Steps
+    theo từng bản đồ.
+    """
+
+    map_names = report["maps"]
+
+    map_stats = {}
+
+    for map_name in map_names:
+
+        map_episodes = [
+            episode
+            for episode in report["results"]
+            if episode["map"] == map_name
+        ]
+
+        map_stats[map_name] = analyze_episodes(
+            map_episodes
+        )
+
+    # Dữ liệu Mean Reward
+    rewards = [
+        map_stats[name]["mean_reward"]
+        for name in map_names
+    ]
+
+    plt.figure(figsize=(9, 5))
+
+    bars = plt.bar(map_names, rewards)
+
+    plt.title("Mean Reward by Warehouse Map")
+    plt.xlabel("Warehouse Map")
+    plt.ylabel("Mean Reward")
+    plt.ylim(0, max(rewards) * 1.2)
+    plt.grid(axis="y", alpha=0.3)
+
+    for bar, value in zip(bars, rewards):
+        plt.text(
+            bar.get_x() + bar.get_width() / 2,
+            bar.get_height(),
+            f"{value:.3f}",
+            ha="center",
+            va="bottom"
+        )
+
+    plt.tight_layout()
+
+    reward_path = (
+        output_dir / "baseline_02_reward.png"
+    )
+
+    plt.savefig(reward_path, dpi=150)
+    plt.close()
+
+    print(f"Chart saved: {reward_path}")
+
+    # Dữ liệu Mean Steps
+    steps = [
+        map_stats[name]["mean_steps"]
+        for name in map_names
+    ]
+
+    plt.figure(figsize=(9, 5))
+
+    bars = plt.bar(map_names, steps)
+
+    plt.title("Mean Steps by Warehouse Map")
+    plt.xlabel("Warehouse Map")
+    plt.ylabel("Mean Steps")
+    plt.ylim(0, max(steps) * 1.2)
+    plt.grid(axis="y", alpha=0.3)
+
+    for bar, value in zip(bars, steps):
+        plt.text(
+            bar.get_x() + bar.get_width() / 2,
+            bar.get_height(),
+            f"{value:.2f}",
+            ha="center",
+            va="bottom"
+        )
+
+    plt.tight_layout()
+
+    steps_path = (
+        output_dir / "baseline_02_steps.png"
+    )
+
+    plt.savefig(steps_path, dpi=150)
+    plt.close()
+
+    print(f"Chart saved: {steps_path}")
+
+
 def main():
 
     # Cho phép truyền đường dẫn JSON qua command line.
@@ -317,7 +477,21 @@ def main():
         print("Khong co episode that bai.")
 
     # Đối chiếu với summary trong JSON
-    check_report_summary(report, overall_stats)
+    
+    # Xuất bảng CSV
+    csv_path = (
+        PROJECT_ROOT
+        / "results"
+        / "baseline_02_summary.csv"
+    )
+
+    export_summary_csv(report, csv_path)
+
+    # Xuất biểu đồ
+    plot_per_map_metrics(
+        report,
+        PROJECT_ROOT / "results"
+    )
 
     print("\n" + "=" * 55)
     print("ANALYSIS COMPLETED")
