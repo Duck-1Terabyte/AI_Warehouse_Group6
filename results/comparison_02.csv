@@ -1,0 +1,9 @@
+scope,agent,episodes,success_rate,mean_reward,mean_steps,mean_steps_successful,delta_reward_vs_baseline,delta_steps_vs_baseline
+warehouse_a,Baseline (A*),10,1.0,11.5,17,17,0.0,0.0
+warehouse_a,Improved (VI),10,1.0,11.68,17.2,17.2,0.18,0.2
+warehouse_b,Baseline (A*),10,1.0,10.96,20.4,20.4,0.0,0.0
+warehouse_b,Improved (VI),10,1.0,11.02,20.3,20.3,0.06,-0.1
+warehouse_c,Baseline (A*),10,1.0,11.03,17.7,17.7,0.0,0.0
+warehouse_c,Improved (VI),10,1.0,11.25,17.5,17.5,0.22,-0.2
+overall,Baseline (A*),30,1.0,11.163,18.37,18.37,0.0,0.0
+overall,Improved (VI),30,1.0,11.317,18.33,18.33,0.154,-0.04
