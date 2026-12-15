@@ -1,0 +1,17 @@
+{
+  "created_utc": "2026-12-15T12:07:24.641286+00:00",
+  "git_commit": "9efd9e7e2a020298c10580059195bc880b3fcba3",
+  "git_branch": "main",
+  "python_version": "3.12.9",
+  "command": "python evaluate.py --agent experiments/baseline_agent.py --seeds 10 --slip 0.2 --maps warehouse_a warehouse_b warehouse_c --output results/audit/baseline_02_reproduced.json",
+  "reproduction": {
+    "json_identical": true,
+    "byte_identical": true
+  },
+  "sha256": {
+    "experiments/baseline_agent.py": "b60534839e3a0880a11fa83c8d8f97e93d2fa4b2ea3ed3c60f1b6a12a4e32b19",
+    "astar.py": "30c2851967f3031cacf346cad6c6391f07750720f55ee74530a1109573baef48",
+    "results/baseline_02.json": "42c63f2a967135259e298d4774cee1e2b8ec7741dd844b8cf43df47e35bde9ec",
+    "results/audit/baseline_02_reproduced.json": "42c63f2a967135259e298d4774cee1e2b8ec7741dd844b8cf43df47e35bde9ec"
+  }
+}

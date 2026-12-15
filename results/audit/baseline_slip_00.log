@@ -1,0 +1,5 @@
+﻿Timestamp: 2026-12-15T19:24:03.1256512+07:00
+Git commit: 9efd9e7e2a020298c10580059195bc880b3fcba3
+Command: python evaluate.py --agent experiments/baseline_agent.py --seeds 10 --slip 0.0 --maps warehouse_a warehouse_b warehouse_c --output results/audit/baseline_slip_00.json
+30 episodes | success=100.0% | mean_reward=12.550 | mean_steps=14.00 | mean_steps_successful=14
+Saved: results\audit\baseline_slip_00.json
