@@ -1,0 +1,5 @@
+agent,slip,episodes,success_rate,mean_reward,mean_steps,mean_steps_successful
+baseline,0.2,30,1.0,11.163,18.37,18.37
+baseline,0.4,30,1.0,8.057,28.43,28.43
+improved,0.2,30,1.0,11.317,18.33,18.33
+improved,0.4,30,1.0,7.943,28.57,28.57
