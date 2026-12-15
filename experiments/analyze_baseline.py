@@ -3,7 +3,7 @@ import matplotlib.pyplot as plt
 import json
 import sys
 from pathlib import Path
-from math import isclose
+from math import isclose, isfinite
 
 
 # Đường dẫn mặc định đến file kết quả thực nghiệm
@@ -150,15 +150,27 @@ def check_report_summary(report, stats):
     đã được lưu trong file JSON.
 
     Có xét đến độ chính xác khi làm tròn số.
+    Trả về True nếu tất cả chỉ số khớp, False nếu có bất kỳ sai lệch nào.
     """
 
-    comparisons = {
-        "episodes": stats["episodes"],
-        "success_rate": stats["success_rate"],
-        "mean_reward": stats["mean_reward"],
-        "mean_steps": stats["mean_steps"],
-        "mean_steps_successful": stats["mean_steps_successful"],
-    }
+    print("\nKIEM TRA TINH NHAT QUAN")
+    print("-" * 55)
+
+    if not isinstance(report, dict) or not isinstance(stats, dict):
+        print("LOI: Du lieu report hoac stats khong hop le.")
+        print("TONG THE: KHONG KHOP")
+        return False
+
+    comparison_keys = (
+        "episodes",
+        "success_rate",
+        "mean_reward",
+        "mean_steps",
+        "mean_steps_successful",
+    )
+
+    # Chỉ cho phép cả hai cùng None đối với mean_steps_successful
+    nullable_keys = {"mean_steps_successful"}
 
     # Số chữ số thập phân được lưu trong JSON
     rounding_digits = {
@@ -167,39 +179,100 @@ def check_report_summary(report, stats):
         "mean_steps_successful": 2,
     }
 
-    print("\nKIEM TRA TINH NHAT QUAN")
-    print("-" * 55)
+    all_matched = True
 
-    for key, calculated_value in comparisons.items():
+    for key in comparison_keys:
 
-        recorded_value = report.get(key)
+        missing_in_report = key not in report
+        missing_in_stats = key not in stats
+
+        if missing_in_report or missing_in_stats:
+            if missing_in_report and missing_in_stats:
+                print(f"{key}: THIEU TRUONG TRONG JSON VA STATS")
+            elif missing_in_report:
+                print(f"{key}: THIEU TRUONG TRONG JSON")
+            else:
+                print(f"{key}: THIEU TRUONG TRONG STATS")
+            all_matched = False
+            continue
+
+        recorded_value = report[key]
+        calculated_value = stats[key]
+
+        if recorded_value is None and calculated_value is None:
+            if key in nullable_keys:
+                print(f"{key}: KHOP (JSON=None, Calculated=None)")
+                continue
+            print(f"{key}: DU LIEU KHONG HOP LE (JSON=None, Calculated=None)")
+            all_matched = False
+            continue
 
         if recorded_value is None or calculated_value is None:
-            print(f"{key}: KHONG DU DU LIEU")
+            print(
+                f"{key}: LECH "
+                f"(JSON={recorded_value}, Calculated={calculated_value})"
+            )
+            all_matched = False
+            continue
+
+        if isinstance(recorded_value, bool) or isinstance(calculated_value, bool):
+            print(
+                f"{key}: DU LIEU KHONG HOP LE "
+                f"(JSON={recorded_value!r}, Calculated={calculated_value!r})"
+            )
+            all_matched = False
+            continue
+
+        try:
+            recorded_num = float(recorded_value)
+            calculated_num = float(calculated_value)
+        except (TypeError, ValueError, OverflowError):
+            print(
+                f"{key}: DU LIEU KHONG HOP LE "
+                f"(JSON={recorded_value!r}, Calculated={calculated_value!r})"
+            )
+            all_matched = False
+            continue
+
+        if not (isfinite(recorded_num) and isfinite(calculated_num)):
+            print(
+                f"{key}: DU LIEU KHONG HOP LE "
+                f"(JSON={recorded_value!r}, Calculated={calculated_value!r})"
+            )
+            all_matched = False
             continue
 
         if key in rounding_digits:
             digits = rounding_digits[key]
 
             matched = (
-                round(float(recorded_value), digits)
-                == round(float(calculated_value), digits)
+                round(recorded_num, digits)
+                == round(calculated_num, digits)
             )
         else:
             matched = isclose(
-                float(recorded_value),
-                float(calculated_value),
+                recorded_num,
+                calculated_num,
                 rel_tol=1e-9,
                 abs_tol=1e-9
             )
+
+        if not matched:
+            all_matched = False
 
         status = "KHOP" if matched else "LECH"
 
         print(
             f"{key}: {status} "
             f"(JSON={recorded_value}, "
-            f"Calculated={calculated_value:.6f})"
+            f"Calculated={calculated_num:.6f})"
         )
+
+    overall_status = "KHOP" if all_matched else "KHONG KHOP"
+    print("-" * 55)
+    print(f"TONG THE: {overall_status}")
+
+    return all_matched
 
 
 def export_summary_csv(report, output_path):
@@ -477,6 +550,13 @@ def main():
         print("Khong co episode that bai.")
 
     # Đối chiếu với summary trong JSON
+    if not check_report_summary(report, overall_stats):
+        print(
+            "\nLOI: Du lieu summary trong JSON khong nhat quan voi "
+            "ket qua tinh toan. Dung chuong trinh, khong xuat CSV va bieu do."
+        )
+        sys.exit(1)
+
     # Xuất bảng CSV
     csv_path = (
         PROJECT_ROOT
